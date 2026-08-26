@@ -1,4 +1,3 @@
 <Solution>
   <Project Path="Estoque.Api/Estoque.Api.csproj" />
-  <Project Path="GameStore.Api/GameStore.Api.csproj" />
 </Solution>
