@@ -35,6 +35,12 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+}
+
 // 5. Pipeline de middlewares — a ordem aqui importa
 if (app.Environment.IsDevelopment())
 {

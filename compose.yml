@@ -4,10 +4,13 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - db
+      db: 
+      # Só sobe a API quando o healthcheck do 'db' passar pela primeira vez,
+        # não apenas quando o container do 'db' tiver iniciado
+        condition: service_healthy
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Server=localhost;Port={${DB_PORT}};Database=${DB_NAME};User=${DB_USER};Password=${DB_ROOT_PASSWORD}!;
+      - ConnectionStrings__DefaultConnection=Server=db;Port=3306;Database=${DB_NAME};User=${DB_USER};Password=${DB_PASSWORD};
 
   db:
     image: mysql:8.4
@@ -18,9 +21,22 @@ services:
       MYSQL_USER: ${DB_USER} 
       MYSQL_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "3300:3300"
+      - "3300:3306"
     volumes:
       - db_data:/var/lib/mysql
+    healthcheck:
+      # Comando que o Docker roda periodicamente DENTRO do container
+      # pra checar se o MySQL já está aceitando conexões
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+
+      # De quanto em quanto tempo o Docker roda esse teste
+      interval: 5s
+
+      # Quanto tempo esperar por uma resposta antes de considerar falha
+      timeout: 5s
+
+      # Quantas falhas seguidas até desistir e marcar como "unhealthy"
+      retries: 10
 
 volumes:
   db_data:
